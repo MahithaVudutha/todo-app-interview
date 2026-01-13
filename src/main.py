@@ -5,8 +5,13 @@ from fastapi import FastAPI
 
 from lib.todo_manager import TodoManager
 from lib.models import Todo, TodoWithChildren
+from fastapi.responses import HTMLResponse
+from pathlib import Path
 
 app = FastAPI()
+@app.get("/", response_class=HTMLResponse)
+def home():
+    return Path("src/index.html").read_text(encoding="utf-8")
 manager = TodoManager()
 
 

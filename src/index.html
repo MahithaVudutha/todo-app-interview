@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <title>Todo App</title>
+    </head>
+    <body>
+        <h1>Todos</h1>
+        <form id="form">
+            <input id="title" placeholder="New todo...." required />
+            <button type="submit">Add</button>
+        </form>
+        <ul id="list"></ul>
+        <script>
+            async function fetchTodos(){
+                const res =await fetch("/todo");
+                const todos = await res.json();
+                const list = document.getElementById("list");
+                list.innerHTML = "";
+
+                todos.array.forEach(t => {
+                    const li = document.createElement("li");
+                    li.textContent = t.title + " ";
+                    const btn = document.createElement("button");
+                    btn.textContent = "Delete";
+                    btn.onclick = async () => {
+                        await fetch('/todo/${t.todo_uuid}', { method: "DELETE"});
+                        fetchTodos();
+                    };
+                    li.appendChild(btn);
+                    list.appendChild(li);
+                });
+            }
+            document.getElementById("form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const title = document.getElementById("title").value;
+                await fetch("/todo", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({title})
+                });
+                document.getElementById("title").value = "";
+                fetchTodos();
+            })
+            fetchTodos();
+        </script>
+    </body>
+</html>
